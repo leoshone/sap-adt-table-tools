@@ -1,0 +1,105 @@
+# sap-adt-table-tools
+
+纯 ADT（ABAP Development Tools REST API）读取 SAP 表数据的轻量 Python 工具集。
+**不依赖任何 SAP 私有 SDK**（无需 NWRFC SDK / JCo / pyrfc），只要能发 HTTP 请求就能用。
+
+## 为什么不用 RFC
+
+| | RFC | ADT (HTTP) |
+|---|---|---|
+| 客户端依赖 | SAP NWRFC SDK（免费但禁止再分发，需 S-user 下载） | 无，任意 HTTP 客户端 |
+| 部署 | 装 SDK + 配 `SAPNWRFC_HOME` | `pip install requests` |
+| 服务端 | 需开放网关端口（33xx） | 走 ICM 的 HTTP(S) 端口（44300 等） |
+| 批量读表 | `RFC_READ_TABLE` 有单行 512 字节的历史限制 | `rowNumber` 参数可整表一次拉取（实测单请求 6.3MB） |
+
+> 注意：ADT 需要系统侧在 SICF 激活 `/sap/bc/adt/` 服务，且用户具备开发对象权限（S_DEVELOP）。
+
+## 功能
+
+### 1. `adt_query.py` — 即席查询
+
+```bash
+python adt_query.py <系统名> "SELECT * FROM tcurv UP TO 5 ROWS"
+```
+
+- Basic 认证 + CSRF token 自动获取
+- 从 `~/.vsp.json`（或 `$VSP_CONFIG`）读取连接配置，与 [vsp](https://github.com/oisee/vibing-steampunk) CLI 的系统档案兼容
+
+### 2. `adt_backup_ob08.py` — OB08 汇率配置表全量备份
+
+```bash
+python adt_backup_ob08.py -s PRD800 -o backup_dir
+```
+
+一键只读备份 OB08（汇率维护）底层的 8 张配置表（TCURR/TCURF/TCURC/TCURT/TCURX/TCURN/TCURV/TCURW），
+输出 TSV + 逐表校验 + MD5 清单。实测 PRD800 全量 24,076 行约 **6.5 秒**。
+
+## 核心接口知识（踩坑实录）
+
+`POST /sap/bc/adt/datapreview/freestyle` 的实测行为，官方文档未必写全：
+
+### 认证与会话
+
+1. HTTP Basic 认证
+2. 先 `GET` 同路径带 `x-csrf-token: fetch` 拿 token（响应码 405 无妨，token 在响应头里），后续 `POST` 必须带上
+
+### 查询能力与限制
+
+3. 请求体是**裸 SELECT 文本**（不是 XML）。服务端把它包装成
+   `SELECT ... INTO TABLE @DATA(lt_result) UP TO N ROWS` 执行
+4. **`rowNumber` URL 参数控制最大行数**——这是隐藏能力，不传时默认只有 100 行。
+   `?rowNumber=50000` 实测单次拉回 19,873 行（6.3MB），突破"每批 100 行"的伪限制
+   （该参数名是从 vsp CLI 的流量抓包中发现的）
+5. `Accept` 必须是 `application/vnd.sap.adt.datapreview.table.v1+xml`，否则 406
+6. `ORDER BY` + 复合 `WHERE` + 多个 `CASE` 组合可能触发服务端 SQL 包装的截断 bug
+   （报"Unknown column GDAT"之类假错）→ 避免长 SQL
+7. 表达式中禁止空字符串字面量 `''`（报 "empty character literal"）
+8. `mandt` 是客户端字段，**禁止出现在 WHERE 中**（服务端按登录客户端自动处理）
+9. 键值含 `*` 时 `=` 比较可能触发解析异常 → 改用 `LIKE`（`*` 在 LIKE 中是普通字符，精确匹配）
+
+### 响应格式陷阱
+
+10. 响应是**列式 XML**：每列一个 `<dataPreview:columns>` 块
+11. **CHAR 空格列（is initial）该行不输出 `<data>` 元素且无行号** → 多列直接解析必然错位。
+    解法：SELECT 时对非键列包 `case when col is initial then 'NUL' else col end as col`（每轮 ≤2 个
+    CASE 表达式），输出前把 `NUL` 还原为空串
+12. `totalRows` 字段恒为 0，不可信；实际行数 = 任一列的 `<data>` 元素个数
+13. XML 实体转义（`&gt;` 等）需要解码
+14. SAP 自签证书：客户端需 `verify=False` 或导入证书
+
+### 其他
+
+15. 本机 shell 注入的代理若对自签证书做校验会 502 → 清掉 `HTTPS_PROXY` 直连
+16. 个别表（如某些低版本遗留表）可能报 "Cannot find"，先核对表名拼写——拼写错误的报错与表不存在完全相同
+
+以上均已封装在 `adt_backup_ob08.py` 内，直接调用可绕开全部陷阱。
+
+## 环境要求
+
+- Python 3.8+，`pip install requests`
+- 目标系统：SAP NetWeaver AS ABAP（7.4+ 建议，需激活 ADT 服务）
+- 连接配置：`~/.vsp.json`（可选，也支持 `$VSP_CONFIG` 指定路径），格式：
+
+```json
+{
+  "systems": {
+    "PRD800": {
+      "url": "https://your-sap-host:44300",
+      "user": "YOUR_USER",
+      "password": "YOUR_PASSWORD",
+      "client": "800"
+    }
+  }
+}
+```
+
+> 安全提示：该文件含明文凭据，请自行控制文件权限；本仓库代码不含任何真实主机/凭据。
+
+## 免责声明
+
+- 本工具仅做**只读**查询，不对 SAP 系统做任何写操作
+- 请遵守所在公司的数据安全规定，勿将生产数据上传至公开仓库
+
+## License
+
+MIT
