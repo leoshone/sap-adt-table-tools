@@ -56,6 +56,30 @@ python adt_backup_ob08.py -s PRD800 -o backup_dir
 一键只读备份 OB08（汇率维护）底层的 8 张配置表（TCURR/TCURF/TCURC/TCURT/TCURX/TCURN/TCURV/TCURW），
 输出 TSV + 逐表校验 + MD5 清单。实测 PRD800 全量 24,076 行约 **6.5 秒**。
 
+## 端到端示例：把 A 系统的 OB08 配置同步到 B 系统
+
+OB08（汇率维护）底层的 8 张配置表：TCURR（汇率）、TCURF（换算因子）、TCURV（汇率类型）、
+TCURC（货币码）、TCURT（货币文本）、TCURX（小数位）、TCURN（货币表示法）、TCURW（汇率方向）。
+
+```bash
+# 1. 备份源系统（如生产 PRD800）
+python adt_backup_ob08.py -s PRD800 -o backup_prd
+
+# 2. 演练：查看将要对测试系统 QAS500 做什么
+python adt_reset.py -t QAS500 -s backup_prd
+
+# 3. 真实执行：清空 QAS500 的 8 表 -> 导入 PRD800 数据
+#    （自动先在 pre_delete_snapshot_QAS500/ 留删除前快照，可回滚）
+python adt_reset.py -t QAS500 -s backup_prd --yes
+```
+
+实测数据：源 23,999 行（8 表），重置约 2 分钟，完成后逐表 COUNT 对账全部一致。
+
+注意：
+- 该流程会**清空**目标系统这 8 张表的现有数据（含目标系统自有的历史记录），
+  请确认测试系统上没有需要保留的本地配置
+- 源系统的表结构变化（新增字段等）不会自动适配，字段清单来自快照 TSV 表头
+
 ## 核心接口知识（踩坑实录）
 
 `POST /sap/bc/adt/datapreview/freestyle` 的实测行为，官方文档未必写全：
