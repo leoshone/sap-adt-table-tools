@@ -1,0 +1,135 @@
+MANDT	SPRAS	KURST	CURVW
+----------------------------------------
+500	D	100*	Referenzwert = Kreiswert
+500	D	1001	Stichtagskurs
+500	D	1002	Durchschnittskurs
+500	D	1003	Historischer Kurs
+500	D	1004	Stichtagskurs des Vorjahres
+500	D	200*	Referenzwert = Kreiswert
+500	D	2001	Stichtagskurs
+500	D	2002	Durchschnittskurs
+500	D	2003	Historischer Kurs
+500	D	2004	Stichtagskurs des Vorjahres
+500	D	B	Standardumrechnung zum Briefkurs
+500	D	EURO	EWU-Vorschrift, fixe Kurse
+500	D	EURX	EWU-Vorschrift, variable Kurse
+500	D	G	Standardumrechnung zum Geldkurs
+500	D	I	Kurstyp IntraStat
+500	D	M	Standardumrechnung zum Mittelkurs
+500	D	P	Standardumrechnung für die Kostenplanung
+500	E	100*	Reference value = group value
+500	E	1001	Current exchange rate
+500	E	1002	Average exchange rate
+500	E	1003	Historical exchange rate
+500	E	1004	Current exch. rate prior year
+500	E	200*	Reference value = group value
+500	E	2001	Current exchange rate
+500	E	2002	Average exchange rate
+500	E	2003	Historical exchange rate
+500	E	2004	Current exch. rate prior year
+500	E	B	Standard translation at bk.selling rate
+500	E	EURO	EMU regulation, fixed exchange rates
+500	E	EURX	EMU regulation, variable exchange rates
+500	E	G	Standard translation at bank buying rate
+500	E	I	Intrastat exchange rate type
+500	E	M	Standard translation at average rate
+500	E	P	Standard translation for cost planning
+500	E	VLOC	Fixed Translation Values for Bolivar
+500	D	VLOC	Fixiert Umrechungswerte für Bolivar
+500	1	100*	参考值 = 组值
+500	1	1001	当前汇率
+500	1	1002	平均汇率
+500	1	1003	历史汇率
+500	1	1004	前一年同期的汇率
+500	1	200*	参考值 = 组值
+500	1	2001	当前汇率
+500	1	2002	平均汇率
+500	1	2003	历史汇率
+500	1	2004	前一年同期的汇率
+500	1	B	在银行卖出汇率下的标准换算
+500	1	EURO	EMU 规则，固定汇率
+500	1	EURX	EMU 规则，可变汇率
+500	1	G	在银行买入汇率下的标准换算
+500	1	I	州内的汇率类型
+500	1	M	平均汇率下的标准换算
+500	1	P	用于成本计划的标准换算
+500	1	VLOC	固定转换值（玻利瓦尔）
+500	S	100*	Vl.ref.=Vl.mon.ámb.consolidac.
+500	S	1001	T/C en fecha clave
+500	S	1002	Cotización media
+500	S	1003	T/C histórico
+500	S	1004	T/C en fecha clave ej.ant.
+500	S	200*	Vl.ref.=Vl.mon.ámb.consolidac.
+500	S	2001	T/C en fecha clave
+500	S	2002	Cotización media
+500	S	2003	T/C histórico
+500	S	2004	T/C en fecha clave ej.ant.
+500	S	B	Conversión normal según T/C vendedor
+500	S	EURO	Norma UME, tipo de cambio fijo
+500	S	EURX	Nomra UME, tipo de cambio variable
+500	S	G	Conversión normal según T/C comprador
+500	S	I	Tipo de cotización IntraStat
+500	S	M	Conversión normal según T/C estándar
+500	S	P	Conversión estándar para planif.costes
+500	S	VLOC	Valor de conversión fijado para Bolívar
+500	I	100*	Valore rif. = Valore cons.
+500	I	1001	Cambio alla data chius. es.
+500	I	1002	Cambio medio
+500	I	1003	Cambio storico
+500	I	1004	Cambio a data chius.es.preced.
+500	I	200*	Valore rif. = Valore cons.
+500	I	2001	Cambio alla data chius. es.
+500	I	2002	Cambio medio
+500	I	2003	Cambio storico
+500	I	2004	Cambio a data chius.es.preced.
+500	I	B	Conv. standard per cambio vendita
+500	I	EURO	Norma UME, cambi fissi
+500	I	EURX	Norma UME, cambi variabili
+500	I	G	Conv. standard per corso monetario
+500	I	I	Tipo di cambio IntraStat
+500	I	M	Conv. standard per cambio medio
+500	I	P	Conv. standard per pianif. dei costi
+500	I	VLOC	Fissa valori di conversione per Bolivar
+500	F	100*	Val. réf. = montants en devise périmètre
+500	F	1001	Cours du jour (de référence)
+500	F	1002	Cours moyen
+500	F	1003	Cours historique
+500	F	1004	Cours du jour de l'exercice précédent
+500	F	200*	Val. réf. = montants en devise périmètre
+500	F	2001	Cours du jour (de référence)
+500	F	2002	Cours moyen
+500	F	2003	Cours historique
+500	F	2004	Cours du jour de l'exercice précédent
+500	F	B	conversion standard au cours VENTE
+500	F	EURO	Règle UEM, cours fixes
+500	F	EURX	Règles UEM, cours variables
+500	F	G	conversion standard au cours ACHAT
+500	F	I	Type de cours IntraStat
+500	F	M	conversion standard au cours MOYEN
+500	F	P	Conv. standard pr la budgét. des coûts
+500	F	VLOC	Fixe valeur de conversion pour Bolivar
+500	P	100*	Valor de referência = valor de área
+500	P	1001	Taxa de câmbio na data fixada
+500	P	1002	Taxa de câmbio média
+500	P	1003	Taxa de câmbio histórica
+500	P	1004	Taxa câmbio data fixada exerc.anterior
+500	P	200*	Valor de referência = valor de área
+500	P	2001	Taxa de câmbio na data fixada
+500	P	2002	Taxa de câmbio média
+500	P	2003	Taxa de câmbio histórica
+500	P	2004	Taxa câmbio data fixada exerc.anterior
+500	P	B	Conversão padrão na cotação para venda
+500	P	EURO	Norma UME, taxas de câmbio fixas
+500	P	EURX	Norma UME, taxas de câmbio variáveis
+500	P	G	Conversão padrão na taxa de compra
+500	P	I	Categoria de taxa de câmbio IntraStat
+500	P	M	Conversão padrão na taxa de câmbio média
+500	P	P	Conversão padrão p/planejamento custos
+500	P	VLOC	Fixa valor de conversão para Bolívar
+500	1	PEND	月末外币评估汇率
+500	D	PEND	Standardumrechnung für die Kostenplanung
+500	E	PEND	Standard translation for cost planning
+500	F	PEND	Conv. standard pr la budgét. des coûts
+500	I	PEND	Conv. standard per pianif. dei costi
+500	P	PEND	Conversão padrão p/planejamento custos
+500	S	PEND	Conversión estándar para planif.costes

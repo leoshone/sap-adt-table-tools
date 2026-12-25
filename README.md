@@ -25,7 +25,29 @@ python adt_query.py <系统名> "SELECT * FROM tcurv UP TO 5 ROWS"
 - Basic 认证 + CSRF token 自动获取
 - 从 `~/.vsp.json`（或 `$VSP_CONFIG`）读取连接配置，与 [vsp](https://github.com/oisee/vibing-steampunk) CLI 的系统档案兼容
 
-### 2. `adt_backup_ob08.py` — OB08 汇率配置表全量备份
+### 2. `adt_execute.py` — 任意 ABAP 代码执行
+
+```bash
+python adt_execute.py -s <系统名> --code <abap文件>
+```
+
+纯 ADT 复刻 ExecuteABAP 协议（create → lock → put source → activate → ABAP Unit → delete 临时程序）。
+DB 写/COMMIT 会真实生效。输出通过 `EXEC_RESULT:` 标记回传。
+
+### 3. `adt_reset.py` — 配置表数据重置（清空 + 导入快照）
+
+```bash
+# 演练模式（只打印计划）
+python adt_reset.py -t <目标系统> -s <快照目录>
+# 真实执行（自动先做目标系统删除前快照）
+python adt_reset.py -t <目标系统> -s <快照目录> --yes
+```
+
+清空目标系统配置表并从 `adt_backup_ob08.py` 的快照导入。
+安全设计：强制删除前快照、分批 DELETE/MODIFY + 每批 COMMIT、逐表 COUNT 对账。
+实测 QAS500 全量 8 表 23,999 行约 **2 分钟**（含激活与单元测试运行开销）。
+
+### 4. `adt_backup_ob08.py` — OB08 汇率配置表全量备份
 
 ```bash
 python adt_backup_ob08.py -s PRD800 -o backup_dir
